@@ -1,5 +1,5 @@
 # ShyProject coding profile
-
+(其实就是自用的dotfile)
 一个按“续航优先”取舍的 sway + Neovim 工作环境。和 KDE 并存：登录界面选 sway，
 随时切回；不新增、不修改 KDE 的配置。
 
