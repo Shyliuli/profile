@@ -2,7 +2,7 @@
 # is the single list: add a package here and rerun the script.
 
 # ---- session
-sway                # the compositor
+swayfx              # the compositor, with blur
 swaybg              # static wallpaper for `output bg`
 wl-mirror           # mirror mode behind the external-display prompt
 swayidle            # panel-off / lock ladder

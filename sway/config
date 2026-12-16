@@ -94,6 +94,12 @@ input type:keyboard {
     xkb_layout cn
 }
 
+# SwayFX blurs translucent windows; the bar is a layer surface.
+blur enable
+layer_effects "panel" {
+    blur enable;
+}
+
 # Crop the profile wallpaper to fill each output; #101014 is the fallback.
 output * bg $wallpaper fill #101014
 
@@ -118,13 +124,13 @@ bar {
     tray_output none
 
     colors {
-        background          #101014
+        background          #101014c0
         statusline          #8a8f98
         separator           #23262c
-        focused_workspace   #101014 #6ea8fe #101014
-        active_workspace    #101014 #23262c #d0d2d6
-        inactive_workspace  #101014 #101014 #5a5f68
-        urgent_workspace    #101014 #e06c75 #101014
+        focused_workspace   #101014 #6ea8fec0 #101014
+        active_workspace    #101014 #23262cc0 #d0d2d6
+        inactive_workspace  #101014 #101014c0 #5a5f68
+        urgent_workspace    #101014 #e06c75c0 #101014
     }
 }
 
