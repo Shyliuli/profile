@@ -1,13 +1,15 @@
 # ShyProject coding profile — sway
 #
 # Power is the first constraint in this file:
-#   * no compositor effects, no background applets, a solid-colour background;
+#   * no compositor effects, no background applets, a static wallpaper;
 #   * the bar wakes once a minute and the clock shows minutes only (no seconds);
 #   * the idle ladder turns the panel off at 5 min and locks at 10 min.
 # Anything that wants a once-a-second redraw does not belong here.
 
 set $mod Mod4
 set $term kitty
+set $wallpaper ~/.config/sway/wallpaper.jpg
+set $laptop_width 1706
 
 # ---------------------------------------------------------------- shortcuts
 # Ctrl is the modifier on purpose. Ctrl+Shift+c / Ctrl+Shift+v stay with foot
@@ -92,9 +94,13 @@ input type:keyboard {
     xkb_layout cn
 }
 
-output * bg #101014 solid_color
-# Scale the 2560×1600 laptop panel; leave external displays at their own scale.
-output eDP-1 scale 1.5
+# Crop the profile wallpaper to fill each output; #101014 is the fallback.
+output * bg $wallpaper fill #101014
+
+# Keep the 2560x1600 laptop panel at 1.5 scale, then extend any HDMI display
+# to its right. Sway re-applies these rules when an output is plugged in.
+output eDP-1 position 0 0 scale 1.5
+output HDMI-A-1 position $laptop_width 0 scale 1
 
 # XWayland stays enabled so KDE and Electron apps keep working; it idles at no
 # measurable cost. If everything you run is Wayland-native, `xwayland disable`
@@ -126,6 +132,7 @@ bar {
 exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP
 exec systemctl --user import-environment WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP
 exec fcitx5 -d --replace
+exec ~/.local/bin/shy-display
 
 # Panel off after 5 minutes, lock after 10, lock before sleeping.
 exec swayidle -w \

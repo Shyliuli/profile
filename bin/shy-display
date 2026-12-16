@@ -1,0 +1,46 @@
+#!/bin/sh
+# Ask how to use a display when sway reports an output hot-plug event.
+set -u
+
+internal=eDP-1
+external_x=1706
+
+external_outputs() {
+    swaymsg -t get_outputs |
+        jq -r '.[] | select(.active and (.name | startswith("eDP-") | not)) | .name'
+}
+
+stop_mirror() {
+    pkill -x wl-mirror >/dev/null 2>&1 || true
+}
+
+choose() {
+    output=$1
+    choice=$(
+        printf '%s\n' '扩展显示' '镜像显示' |
+            fuzzel --dmenu --cache=/dev/null --lines=2 --minimal-lines \
+                --output="$internal" --prompt="$output  " --mesg='检测到外接显示器'
+    )
+
+    stop_mirror
+    if [ "$choice" = '镜像显示' ]; then
+        wl-mirror "$internal" --fullscreen-output "$output" >/dev/null 2>&1 &
+        sleep 0.3
+        swaymsg "focus output $internal" >/dev/null
+    else
+        swaymsg "output $output position $external_x 0 scale 1" >/dev/null
+    fi
+}
+
+known=$(external_outputs)
+swaymsg -t subscribe -m '["output"]' | while IFS= read -r _; do
+    now=$(external_outputs)
+    [ "$now" = "$known" ] && continue
+
+    if [ -n "$now" ]; then
+        choose "$(printf '%s\n' "$now" | head -n 1)"
+    else
+        stop_mirror
+    fi
+    known=$now
+done

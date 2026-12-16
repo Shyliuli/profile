@@ -3,7 +3,8 @@
 
 # ---- session
 sway                # the compositor
-swaybg              # solid-colour background for `output bg`
+swaybg              # static wallpaper for `output bg`
+wl-mirror           # mirror mode behind the external-display prompt
 swayidle            # panel-off / lock ladder
 swaylock            # screen lock
 
