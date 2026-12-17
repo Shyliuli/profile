@@ -26,10 +26,14 @@ local function palette()
     hl(0, "StatusLineNC", { fg = "#5a5f68", bg = "#101014" })
     hl(0, "Search", { fg = "#101014", bg = "#e5c07b" })
     hl(0, "IncSearch", { fg = "#101014", bg = "#e06c75" })
+    hl(0, "TabLine", { fg = "#8a8f98", bg = "#181a1f" })
+    hl(0, "TabLineSel", { fg = "#101014", bg = "#6ea8fe", bold = true })
+    hl(0, "TabLineFill", { bg = "#101014" })
     hl(0, "DiagnosticVirtualTextError", { fg = "#e06c75", bg = "#101014" })
     hl(0, "DiagnosticVirtualTextWarn", { fg = "#e5c07b", bg = "#101014" })
     hl(0, "DiagnosticVirtualTextInfo", { fg = "#6ea8fe", bg = "#101014" })
     hl(0, "DiagnosticVirtualTextHint", { fg = "#6a6f78", bg = "#101014" })
+    hl(0, "LspInlayHint", { fg = "#6a6f78" })
     hl(0, "DiagnosticUnderlineError", { undercurl = true, sp = "#e06c75" })
     hl(0, "DiagnosticUnderlineWarn", { undercurl = true, sp = "#e5c07b" })
 
@@ -122,6 +126,7 @@ local function options()
     o.laststatus = 2
     o.cmdheight = 1
     o.wildmode = "longest:full,full"
+    o.completeopt = "menu,menuone,noselect,popup"
     o.shortmess:append("IcF")
     o.statusline = "%f%m %= %{&filetype}  %l:%c  %P"
 
@@ -154,8 +159,25 @@ local function keys()
     local map = vim.keymap.set
 
     -- Search and jump. These mirror the sway bindings, which are on Ctrl.
-    map("n", "<C-p>", function() require("shycode.pick").files() end, { desc = "files" })
-    map("n", "<C-g>", function() require("shycode.pick").grep() end, { desc = "workspace search" })
+    map("n", "<C-p>", function() require("fzf-lua").files() end, { desc = "files" })
+    map("n", "<C-f>", function() require("fzf-lua").lgrep_curbuf() end, { desc = "current file search" })
+    map("n", "<C-g>", function() require("fzf-lua").live_grep() end, { desc = "workspace search" })
+    map("n", "<C-b>", function() require("nvim-tree.api").tree.toggle() end, { desc = "project tree" })
+    map("n", "<leader>b", function() require("fzf-lua").buffers() end, { desc = "open buffers" })
+    map("n", "<C-x>", function()
+        local old = vim.api.nvim_get_current_buf()
+        if vim.bo[old].modified then
+            vim.cmd("bdelete")
+            return
+        end
+        vim.cmd("bprevious")
+        if vim.api.nvim_get_current_buf() == old then
+            vim.cmd("enew")
+        end
+        vim.cmd("bdelete " .. old)
+    end, { desc = "close buffer" })
+    map("n", "<Tab>", function() require("shycode.workbench").cycle(1) end, { desc = "next buffer" })
+    map("n", "<S-Tab>", function() require("shycode.workbench").cycle(-1) end, { desc = "previous buffer" })
 
     -- Ctrl+S saves everywhere; the shell disables XOFF so it arrives (see
     -- shell/shy.zsh). Ctrl+Z / Ctrl+Y undo and redo, as in every other editor.
@@ -204,13 +226,28 @@ local function lsp()
         root_markers = { ".git", "Makefile", "Cargo.toml" },
         settings = { shyc = { diagnostics_enabled = true } },
     })
-    vim.lsp.enable("shyc")
+    vim.lsp.enable({ "shyc", "rust_analyzer", "clangd", "gopls" })
 
     vim.diagnostic.config({
         virtual_text = { prefix = "●", spacing = 2 },
         severity_sort = true,
         update_in_insert = false,
-        underline = true,
+        underline = false,
+    })
+
+    -- rust-analyzer can answer the first inlay-hint request before indexing.
+    -- Refresh once indexing finishes so hints do not stay empty.
+    vim.api.nvim_create_autocmd("LspProgress", {
+        pattern = "end",
+        callback = function(args)
+            if args.data.params.token ~= "rustAnalyzer/cachePriming" then
+                return
+            end
+            local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
+            for bufnr in pairs(client.attached_buffers) do
+                vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
+            end
+        end,
     })
 
     vim.api.nvim_create_autocmd("LspAttach", {
@@ -222,7 +259,9 @@ local function lsp()
             map("gd", vim.lsp.buf.definition)
             map("<F12>", vim.lsp.buf.definition)
             map("K", vim.lsp.buf.hover)
-            map("<F2>", vim.lsp.buf.document_symbol)
+            map("gr", function() require("fzf-lua").lsp_references() end)
+            map("<F2>", function() require("fzf-lua").lsp_document_symbols() end)
+            map("<C-a>", function() vim.lsp.buf.code_action({ apply = true }) end)
             vim.keymap.set("i", "<C-Space>", vim.lsp.completion.get,
                 { buffer = b, silent = true, desc = "LSP completion" })
             map("<F8>", function() vim.diagnostic.jump({ count = 1 }) end)
@@ -230,8 +269,17 @@ local function lsp()
 
             local client = vim.lsp.get_client_by_id(args.data.client_id)
             if client and client:supports_method("textDocument/completion") then
-                -- Use the server's '.', ':' and '>' triggers for member lists.
+                -- Trigger after identifiers and match-block openings too.
+                local triggers = client.server_capabilities.completionProvider.triggerCharacters
+                for char in ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_{"):gmatch(".") do
+                    if not vim.tbl_contains(triggers, char) then
+                        table.insert(triggers, char)
+                    end
+                end
                 vim.lsp.completion.enable(true, client.id, b, { autotrigger = true })
+            end
+            if client and client:supports_method("textDocument/inlayHint") then
+                vim.lsp.inlay_hint.enable(true, { bufnr = b })
             end
         end,
     })
@@ -272,6 +320,7 @@ end
 function M.setup()
     palette()
     options()
+    require("shycode.workbench").setup()
     keys()
     lsp()
     autocmds()

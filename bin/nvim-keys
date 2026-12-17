@@ -1,0 +1,56 @@
+#!/bin/sh
+# Searchable reference for the keys installed by the Neovim profile.
+
+row() {
+    if [ -n "${3:-}" ]; then
+        printf '%-18s  %s  [%s]\n' "$1" "$2" "$3"
+    else
+        printf '%-18s  %s\n' "$1" "$2"
+    fi
+}
+
+{
+    row "按键" "操作" "English search"
+    row "Ctrl-p" "项目：按文件名查找并打开文件" "find file files open quick-open"
+    row "Ctrl-f" "文件：搜索当前文件内容" "find search current buffer file in-file"
+    row "Ctrl-g" "项目：搜索整个项目内容" "find search grep project workspace content"
+    row "Ctrl-b" "项目：开关左侧文件树" "toggle tree explorer sidebar project"
+    row "Space b" "项目：在已打开文件之间选择" "switch buffers tabs open files choose"
+    row "Tab" "文件条：切换到下一个已打开文件" "next cycle buffer tab file"
+    row "Shift-Tab" "文件条：切换到上一个已打开文件" "previous cycle buffer tab file"
+    row "Ctrl-x" "文件条：关闭当前文件" "close delete current buffer tab file"
+    row "鼠标双击" "文件树：打开文件或展开目录" "mouse double-click open expand file folder"
+    row "鼠标左键" "顶部文件条：切换文件" "mouse left-click switch select buffer tab"
+    row "鼠标右键" "顶部文件条：关闭文件" "mouse right-click close buffer tab"
+    row "Enter" "文件树：打开文件或展开目录" "open expand file folder"
+    row "左方向键" "文件树：折叠当前目录" "collapse fold close directory"
+    row "右方向键" "文件树：展开当前目录" "expand open directory"
+    row "i" "编辑：进入插入模式" "insert edit type"
+    row "Esc" "编辑：退出插入模式或可视模式" "normal leave exit insert visual"
+    row "Ctrl-s" "文件：保存" "save write"
+    row "Ctrl-z" "编辑：撤销" "undo"
+    row "Ctrl-y" "编辑：重做" "redo"
+    row "Tab（插入）" "插入模式：接受补全或缩进" "accept completion indent"
+    row "Ctrl-Space" "插入模式：请求 LSP 补全" "completion complete autocomplete lsp"
+    row "gd" "LSP：跳到定义" "definition goto go"
+    row "gr" "LSP：列出引用" "references usages find"
+    row "K" "LSP：显示悬停信息" "hover documentation docs info"
+    row "F2" "LSP：按名称查找当前文件符号" "symbols outline document find"
+    row "Ctrl-a" "LSP：执行代码操作，唯一动作直接执行" "code action match arms quickfix refactor apply"
+    row "F8" "诊断：跳到下一条" "next diagnostic diagnostics error warning"
+    row "Shift-F8" "诊断：跳到上一条" "previous diagnostic diagnostics error warning"
+    row "Ctrl-t" "终端：打开 coding agent" "terminal agent shell ai"
+    row "Esc（终端）" "终端：从终端缓冲区返回普通模式" "terminal normal leave exit"
+    row ":lua vim.pack.update()" "插件：检查更新并进入确认界面" "update upgrade plugins pack manager"
+} | exec fzf \
+    --height=100% \
+    --layout=reverse \
+    --border=rounded \
+    --header-lines=1 \
+    --header="输入关键词筛选，Esc 退出" \
+    --prompt="键位> " \
+    --pointer=">" \
+    --marker=">" \
+    --no-sort \
+    --info=inline \
+    --bind="enter:ignore"
