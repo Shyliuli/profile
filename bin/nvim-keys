@@ -39,7 +39,7 @@ row() {
     row "Ctrl-a" "LSP：执行代码操作，唯一动作直接执行" "code action match arms quickfix refactor apply"
     row "F8" "诊断：跳到下一条" "next diagnostic diagnostics error warning"
     row "Shift-F8" "诊断：跳到上一条" "previous diagnostic diagnostics error warning"
-    row "Ctrl-t" "终端：打开 coding agent" "terminal agent shell ai"
+    row "Ctrl-t" "终端：打开 Codex" "terminal agent shell ai codex"
     row "Esc（终端）" "终端：从终端缓冲区返回普通模式" "terminal normal leave exit"
     row ":lua vim.pack.update()" "插件：检查更新并进入确认界面" "update upgrade plugins pack manager"
 } | exec fzf \

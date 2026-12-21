@@ -24,12 +24,14 @@ local function palette()
     hl(0, "PmenuSel", { fg = "#101014", bg = "#6ea8fe" })
     hl(0, "StatusLine", { fg = "#8a8f98", bg = "#181a1f" })
     hl(0, "StatusLineNC", { fg = "#5a5f68", bg = "#101014" })
+    hl(0, "ShyReviewKey", { fg = "#101014", bg = "#d0d2d6", bold = true })
     hl(0, "Search", { fg = "#101014", bg = "#e5c07b" })
     hl(0, "IncSearch", { fg = "#101014", bg = "#e06c75" })
     hl(0, "TabLine", { fg = "#8a8f98", bg = "#181a1f" })
     hl(0, "TabLineSel", { fg = "#101014", bg = "#6ea8fe", bold = true })
     hl(0, "TabLineFill", { bg = "#101014" })
     hl(0, "DiagnosticVirtualTextError", { fg = "#e06c75", bg = "#101014" })
+    hl(0, "ShyReviewDelete", { fg = "#f5a4a4", bg = "#46232b" })
     hl(0, "DiagnosticVirtualTextWarn", { fg = "#e5c07b", bg = "#101014" })
     hl(0, "DiagnosticVirtualTextInfo", { fg = "#6ea8fe", bg = "#101014" })
     hl(0, "DiagnosticVirtualTextHint", { fg = "#6a6f78", bg = "#101014" })
@@ -128,7 +130,10 @@ local function options()
     o.wildmode = "longest:full,full"
     o.completeopt = "menu,menuone,noselect,popup"
     o.shortmess:append("IcF")
-    o.statusline = "%f%m %= %{&filetype}  %l:%c  %P"
+    local normal = "%f%m %= %{&filetype}  %l:%c  %P"
+    local review = " DIFF  %#ShyReviewKey# [ %*接受  %#ShyReviewKey# ] %*拒绝  %#ShyReviewKey# u %*撤销"
+        .. "  %#ShyReviewKey# :diff %*退出  %#ShyReviewKey# Ctrl+S %*保存  手改即暂存  %=%<%t%m"
+    o.statusline = "%{%exists('b:review_group') ? '" .. review .. "' : '" .. normal .. "'%}"
 
     -- The external providers (node, perl, ruby, python) are unused and only
     -- slow startup down.
@@ -337,6 +342,12 @@ function M.setup()
     vim.api.nvim_create_user_command("ShyComplete", function()
         require("shycode.complete").toggle()
     end, { desc = "toggle AI ghost text" })
+
+    vim.api.nvim_create_user_command("Diff", function()
+        require("shycode.review").toggle()
+    end, { desc = "toggle inline diff review" })
+    vim.cmd([[cnoreabbrev <expr> diff getcmdtype() == ':' && getcmdline() ==# 'diff' ? 'Diff' : 'diff']])
+    vim.cmd([[cnoreabbrev <expr> load getcmdtype() == ':' && getcmdline() ==# 'load' ? 'edit' : 'load']])
 end
 
 return M

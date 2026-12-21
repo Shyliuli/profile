@@ -1,2 +1,5 @@
 llm.env
 .tools/
+/codex/
+/bin/codex-ds
+/bin/codex-gpt

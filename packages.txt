@@ -1,5 +1,4 @@
-# Packages the profile needs, one per line. install.sh reads this file, so it
-# is the single list: add a package here and rerun the script.
+# Software used by these dotfiles. Install separately.
 
 # ---- session
 swayfx              # the compositor, with blur
@@ -15,9 +14,10 @@ foot                # fallback terminal, CPU rendering, lighter
 # ---- editor
 neovim              # the editor and the language client
 vim                 # fallback with the same syntax and keymaps
+codex               # ai and Neovim Ctrl+t
 
 # ---- launcher and search
-fuzzel              # application launcher behind Mod+d
+fuzzel              # application launcher behind Mod+r
 fzf                 # fuzzy finder behind C-f / C-p
 ripgrep             # workspace search behind C-f / C-g
 fd                  # file list for fzf

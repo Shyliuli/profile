@@ -1,5 +1,3 @@
-# Sourced from ~/.zshrc by install.sh.
-#
 # Everything the profile needs from the shell lives here: the editor is
 # Neovim under both names, the file manager and archive tool are one letter,
 # and Ctrl+S reaches the editor instead of freezing the terminal.
@@ -32,9 +30,4 @@ if [ -r "$HOME/.config/shy-code/llm.env" ]; then
     set -a
     . "$HOME/.config/shy-code/llm.env"
     set +a
-    # The generic root is for chat completions; DSH uses the same variable for
-    # its Messages API and must use its own /anthropic default instead.
-    if [ "${DEEPSEEK_BASE_URL:-}" = "https://api.deepseek.com" ]; then
-        unset DEEPSEEK_BASE_URL
-    fi
 fi
