@@ -6,6 +6,9 @@ swaybg              # static wallpaper for `output bg`
 wl-mirror           # mirror mode behind the external-display prompt
 swayidle            # panel-off / lock ladder
 swaylock            # screen lock
+bluez               # Bluetooth media controls
+gtk4-layer-shell    # Wayland overlay for blueplayer
+https://github.com/Shyliuli/blueplayer
 
 # ---- terminal
 kitty               # default terminal; speaks the kitty graphics protocol

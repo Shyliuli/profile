@@ -30,6 +30,7 @@ bindsym $mod+Shift+E               exec swaynag -t warning -m 'Exit sway?' -B 'Y
 bindsym $mod+Escape                exec swaylock -f -c 101014
 # Screenshot: slurp draws the region, grim captures it, wl-copy holds it.
 bindsym Control+Shift+P            exec grim -g "$(slurp)" - | wl-copy
+bindsym --no-repeat Control+Shift+B exec blueplayer
 
 # Focus, move, resize. Arrows again: nothing here needs hjkl.
 bindsym $mod+Left                   focus left
@@ -97,6 +98,9 @@ input type:keyboard {
 # SwayFX blurs translucent windows; the bar is a layer surface.
 blur enable
 layer_effects "panel" {
+    blur enable;
+}
+layer_effects "blueplayer" {
     blur enable;
 }
 
